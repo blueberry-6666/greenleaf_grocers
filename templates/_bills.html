@@ -1,0 +1,4 @@
+{% if recent %}<table><tr><th>Bill</th><th>Date</th><th>Cashier</th><th>Total</th><th></th></tr>
+{% for s in recent %}<tr><td>#{{ s.sale_id }}</td><td>{{ s.sale_date }} {{ s.sale_time }}</td><td>{{ s.username }}</td>
+<td>₹{{ '%.2f'|format(s.total_amount) }}</td><td><a href="{{ url_for('main.bill', sale_id=s.sale_id) }}">View</a></td></tr>{% endfor %}</table>
+{% else %}<p class="muted">No bills yet.</p>{% endif %}

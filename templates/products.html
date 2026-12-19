@@ -1,0 +1,25 @@
+{% extends 'base.html' %}{% block title %}Products{% endblock %}{% block content %}
+<h1>Products <small class="muted">({{ products|length }})</small></h1>
+<div class="card toolbar">
+<form method="get" class="inline"><input name="q" value="{{ q }}" placeholder="Search name, ID or barcode">
+<select name="category"><option value="">All categories</option>
+{% for c in categories %}<option {{ 'selected' if c == cat }}>{{ c }}</option>{% endfor %}</select>
+<button class="btn">Search</button> <a href="{{ url_for('main.products') }}">Reset</a></form>
+<a class="btn" href="{{ url_for('main.product_add') }}">➕ Add product</a>
+<a class="btn alt" href="{{ url_for('main.product_export') }}">⬇ Export CSV</a>
+<form method="post" action="{{ url_for('main.product_import') }}" enctype="multipart/form-data" class="inline">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="file" name="file" accept=".csv" required>
+<button class="btn alt">⬆ Import CSV</button></form></div>
+<div class="card scroll"><table><tr><th>ID</th><th>Name</th><th>Barcode</th><th>Category</th><th>Price</th><th>Stock</th><th>Reorder</th><th>Expiry</th><th>Supplier</th><th></th></tr>
+{% for p in products %}<tr>
+<td>{{ p.product_id }}</td><td>{{ p.name }}</td><td>{{ p.barcode or '-' }}</td><td>{{ p.category }}</td><td>₹{{ '%.2f'|format(p.unit_price) }}</td>
+<td>{{ p.stock_qty }} {% if p.stock_qty <= p.reorder_level %}<span class="tag bad">LOW</span>{% endif %}</td><td>{{ p.reorder_level }}</td>
+<td>{{ p.expiry_date or '-' }} {% if p.expiry_date and p.expiry_date < today %}<span class="tag bad">EXPIRED</span>
+{% elif p.expiry_date and p.expiry_date <= soon %}<span class="tag warn">SOON</span>{% endif %}</td>
+<td>{{ p.supplier or '-' }}</td>
+<td class="nowrap"><a href="{{ url_for('main.product_edit', pid=p.product_id) }}">Edit</a>
+<form method="post" action="{{ url_for('main.product_delete', pid=p.product_id) }}" class="inline" onsubmit="return confirm('Delete {{ p.name|e }}?')">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="link bad">Delete</button></form></td></tr>
+{% else %}<tr><td colspan="10" class="muted">No products found.</td></tr>{% endfor %}</table></div>
+<p class="muted">CSV import columns: name, category, unit_price, stock_qty (required); reorder_level, expiry_date (YYYY-MM-DD), barcode, supplier_id (optional).</p>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block title %}Login - GreenLeaf{% endblock %}{% block content %}
+<div class="card login"><h1>🌿 GreenLeaf Grocers</h1><p class="muted">Sign in to continue</p>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>Username<input name="username" required autofocus></label>
+<label>Password<input name="password" type="password" required></label>
+<button class="btn">Login</button></form></div>
+{% endblock %}

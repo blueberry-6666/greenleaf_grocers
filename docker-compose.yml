@@ -1,0 +1,15 @@
+services:
+  web:
+    build: .
+    ports: ["5000:5000"]
+    volumes: ["greenleaf-data:/data"]
+    environment:
+      SECRET_KEY: "change-me-to-a-long-random-string"
+      # Optional email alerts:
+      # SMTP_HOST: smtp.gmail.com
+      # SMTP_PORT: "587"
+      # SMTP_USER: you@gmail.com
+      # SMTP_PASSWORD: your-app-password
+      # ALERT_TO: owner@example.com
+volumes:
+  greenleaf-data:

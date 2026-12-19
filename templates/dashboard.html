@@ -1,0 +1,32 @@
+{% extends 'base.html' %}{% block content %}
+{% if session.role == 'admin' %}
+<h1>Dashboard <small class="muted">last 30 days</small></h1>
+<form method="post" action="{{ url_for('main.email_alerts') }}" class="inline" style="float:right"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<button class="btn alt">✉ Email stock alerts</button></form>
+<div class="kpis">
+ <div class="kpi"><span>Total Revenue</span><b>₹{{ '%.2f'|format(kpis.total_revenue) }}</b></div>
+ <div class="kpi"><span>Bills</span><b>{{ kpis.bills }}</b></div>
+ <div class="kpi"><span>Average Bill</span><b>₹{{ '%.2f'|format(kpis.avg_bill) }}</b></div>
+ <div class="kpi"><span>Stock Turnover</span><b>{{ kpis.stock_turnover }}</b></div>
+ <div class="kpi {{ 'warn' if kpis.low_stock_count }}"><span>Low-Stock Items</span><b>{{ kpis.low_stock_count }}</b></div>
+ <div class="kpi"><span>Top Category</span><b>{{ kpis.top_category }} ({{ kpis.top_category_share }}%)</b></div>
+</div>
+<div class="grid2">
+ <div class="card"><h2>⚠️ Low stock</h2>
+ {% if low %}<table><tr><th>Product</th><th>Stock</th><th>Reorder at</th></tr>
+ {% for p in low %}<tr><td>{{ p.name }}</td><td class="bad">{{ p.stock_qty }}</td><td>{{ p.reorder_level }}</td></tr>{% endfor %}</table>
+ {% else %}<p class="muted">All good.</p>{% endif %}</div>
+ <div class="card"><h2>⏰ Expiring within 15 days</h2>
+ {% if expiring %}<table><tr><th>Product</th><th>Expiry</th><th>Days</th></tr>
+ {% for p in expiring %}<tr><td>{{ p.name }}</td><td>{{ p.expiry_date }}</td><td class="bad">{{ 'EXPIRED' if p.days_left < 0 else p.days_left }}</td></tr>{% endfor %}</table>
+ {% else %}<p class="muted">Nothing expiring soon.</p>{% endif %}</div>
+</div>
+<div class="card"><h2>Recent bills</h2>{% include '_bills.html' %}</div>
+{% else %}
+<h1>Welcome, {{ session.username }}</h1>
+<div class="kpis"><div class="kpi"><span>Your bills today</span><b>{{ recent|length }}</b></div>
+<div class="kpi"><span>Your sales today</span><b>₹{{ '%.2f'|format(my_total) }}</b></div></div>
+<p><a class="btn" href="{{ url_for('main.billing') }}">➕ New bill</a></p>
+<div class="card"><h2>Your bills today</h2>{% include '_bills.html' %}</div>
+{% endif %}
+{% endblock %}
